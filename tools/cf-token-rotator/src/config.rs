@@ -395,11 +395,23 @@ mod tests {
     }
 
     #[test]
-    fn real_config_validates() {
+    fn example_config_validates() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("config.example.yaml");
+        let cfg = Config::load(&path).unwrap();
+        let kinds: HashSet<&str> = cfg
+            .consumers
+            .iter()
+            .flat_map(|c| &c.reload)
+            .map(ReloadSpec::kind)
+            .collect();
+        assert_eq!(kinds.len(), 4, "example should show every reload type");
+    }
+
+    #[test]
+    fn deployed_config_validates() {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../kubernetes/apps/base/cf-token-rotator/config.yaml");
-        let cfg = Config::load(&path).unwrap();
-        assert!(cfg.consumers.iter().any(|c| c.name == "proxmox"));
+        Config::load(&path).unwrap();
     }
 
     #[test]

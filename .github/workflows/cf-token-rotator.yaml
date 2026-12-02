@@ -27,7 +27,7 @@ jobs:
       # tools/cf-token-rotator/rust-toolchain.toml on first use.
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
-      # Also validates kubernetes/apps/base/cf-token-rotator/config.yaml.
+      # Also validates config.example.yaml and the deployed config.yaml.
       - run: cargo test --locked
 
   image:

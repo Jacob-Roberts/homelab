@@ -5,8 +5,22 @@ on every Docker host, and the Proxmox ACME plugin. It uses no paid Infisical
 features.
 
 Runs daily as a suspended-by-default CronJob
-(`kubernetes/apps/base/cf-token-rotator`). Config:
-`kubernetes/apps/base/cf-token-rotator/config.yaml`.
+(`kubernetes/apps/base/cf-token-rotator`). Deployed config:
+`kubernetes/apps/base/cf-token-rotator/config.yaml`. The schema, with every
+reload type, is shown in [`config.example.yaml`](config.example.yaml).
+
+## Releasing the image
+
+CI runs fmt, clippy and tests on every PR that touches this directory. It
+builds and pushes `ghcr.io/jacob-roberts/cf-token-rotator` (amd64 and
+arm64) only when you push a tag:
+
+```sh
+git tag cf-token-rotator/v0.1.0 && git push origin cf-token-rotator/v0.1.0
+```
+
+This publishes `:0.1.0` and `:sha-<commit>`. New GHCR packages start out
+private: make the package public, or give the cluster an imagePullSecret.
 
 ## What a run does, per consumer
 
@@ -154,11 +168,8 @@ Store `cf-rotator@pve!rotator=<uuid>` as
 ## Rollout
 
 1. Finish setup steps 1 to 6.
-2. Merge the PR. Then tag a release so CI builds the image:
-   `git tag cf-token-rotator/v0.1.0 && git push origin cf-token-rotator/v0.1.0`.
-   New GHCR packages start out private: make
-   `ghcr.io/jacob-roberts/cf-token-rotator` public, or add an
-   imagePullSecret.
+2. Release the image (see [Releasing the image](#releasing-the-image)),
+   then merge the PR that adds the doco-cd and Kubernetes changes.
 3. Dry run (works while the CronJob is suspended):
    ```sh
    kubectl -n cf-token-rotator create job rot-dry --from=cronjob/cf-token-rotator \
@@ -192,7 +203,7 @@ Environment: `INFISICAL_CLIENT_ID` and `INFISICAL_CLIENT_SECRET`, or their
 
 ```sh
 cd tools/cf-token-rotator
-cargo test    # also validates the real config.yaml
+cargo test    # also validates config.example.yaml
 cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
