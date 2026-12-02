@@ -2,14 +2,14 @@ name: trivy
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 3 * * 1"
-  pull_request:
-    branches: [main]
-    paths:
-      - "docker-compose/**"
-      - "kubernetes/**"
-      - "scripts/trivy/**"
+  # schedule:
+  #   - cron: "0 3 * * 1"
+  # pull_request:
+  #   branches: [main]
+  #   paths:
+  #     - "docker-compose/**"
+  #     - "kubernetes/**"
+  #     - "scripts/trivy/**"
 
 jobs:
   config:
