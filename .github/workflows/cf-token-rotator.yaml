@@ -36,26 +36,94 @@ jobs:
     permissions:
       contents: read
       packages: write
+    env:
+      RELEASE: ${{ startsWith(github.ref, 'refs/tags/') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # The runtime base image comes from the Dockerfile's last FROM line, so
+      # the base.* annotations follow whatever Renovate pins there.
+      - id: base
+        run: |
+          ref=$(awk 'toupper($1) == "FROM" { r = $2 } END { print r }' tools/cf-token-rotator/Dockerfile)
+          case "$ref" in *@sha256:*) ;; *) echo "::error::runtime FROM is not pinned by digest: $ref"; exit 1 ;; esac
+          echo "name=${ref%@*}" >> "$GITHUB_OUTPUT"
+          echo "digest=${ref#*@}" >> "$GITHUB_OUTPUT"
+      # OCI image-spec annotations:
+      # https://github.com/opencontainers/image-spec/blob/main/annotations.md
+      # metadata-action fills created, revision, version and source itself.
+      # The fields it would take from the homelab repo (title, description,
+      # url) are overridden here. Labels go on the image config; annotations
+      # go on each platform manifest and on the multi-arch index (GHCR reads
+      # the index ones).
       - id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        env:
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
         with:
           images: ghcr.io/jacob-roberts/cf-token-rotator
           tags: |
             type=match,pattern=cf-token-rotator/v(.*),group=1
             type=sha
-      - if: startsWith(github.ref, 'refs/tags/')
+          labels: |
+            org.opencontainers.image.title=cf-token-rotator
+            org.opencontainers.image.description=Rotates Cloudflare API tokens, distributes them via Infisical, reloads consumers and revokes the old tokens.
+            org.opencontainers.image.url=https://github.com/${{ github.repository }}/tree/main/tools/cf-token-rotator
+            org.opencontainers.image.documentation=https://github.com/${{ github.repository }}/blob/main/tools/cf-token-rotator/README.md
+            org.opencontainers.image.authors=${{ github.repository_owner }}
+            org.opencontainers.image.vendor=${{ github.repository_owner }}
+            org.opencontainers.image.base.name=${{ steps.base.outputs.name }}
+            org.opencontainers.image.base.digest=${{ steps.base.outputs.digest }}
+          annotations: |
+            org.opencontainers.image.title=cf-token-rotator
+            org.opencontainers.image.description=Rotates Cloudflare API tokens, distributes them via Infisical, reloads consumers and revokes the old tokens.
+            org.opencontainers.image.url=https://github.com/${{ github.repository }}/tree/main/tools/cf-token-rotator
+            org.opencontainers.image.documentation=https://github.com/${{ github.repository }}/blob/main/tools/cf-token-rotator/README.md
+            org.opencontainers.image.authors=${{ github.repository_owner }}
+            org.opencontainers.image.vendor=${{ github.repository_owner }}
+            org.opencontainers.image.base.name=${{ steps.base.outputs.name }}
+            org.opencontainers.image.base.digest=${{ steps.base.outputs.digest }}
+      - if: env.RELEASE == 'true'
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # Releases push to GHCR. Everything else is exported as an OCI tarball
+      # so the next step can check the labels and annotations.
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: tools/cf-token-rotator
           platforms: linux/amd64,linux/arm64
-          push: ${{ startsWith(github.ref, 'refs/tags/') }}
+          outputs: ${{ env.RELEASE == 'true' && 'type=registry' || 'type=oci,dest=/tmp/image.tar' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
+      - name: Check OCI labels and annotations
+        if: env.RELEASE != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          tar -xf /tmp/image.tar -C "$dir"
+          blob() { echo "$dir/blobs/${1%%:*}/${1#*:}"; }
+          keys="created revision version source url documentation title description authors vendor base.name base.digest"
+          fail=0
+          check() { # $1: JSON object, $2: where it came from
+            for k in $keys; do
+              v=$(jq -r --arg k "org.opencontainers.image.$k" '.[$k] // empty' <<<"$1")
+              if [ -z "$v" ]; then echo "::error::$2 is missing org.opencontainers.image.$k"; fail=1; fi
+            done
+          }
+          index=$(blob "$(jq -r '.manifests[0].digest' "$dir/index.json")")
+          check "$(jq '.annotations // {}' "$index")" "image index annotations"
+          # Skip attestation manifests (platform unknown/unknown).
+          for m in $(jq -r '.manifests[] | select(.platform.os != "unknown") | .digest' "$index"); do
+            manifest=$(blob "$m")
+            check "$(jq '.annotations // {}' "$manifest")" "manifest $m annotations"
+            config=$(blob "$(jq -r '.config.digest' "$manifest")")
+            check "$(jq '.config.Labels // {}' "$config")" "config of $m labels"
+          done
+          echo "Index annotations:"
+          jq '.annotations' "$index"
+          exit "$fail"
