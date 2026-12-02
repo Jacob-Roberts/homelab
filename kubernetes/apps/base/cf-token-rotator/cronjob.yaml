@@ -32,7 +32,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: rotator
-              image: ghcr.io/jacob-roberts/cf-token-rotator:0.1.0
+              image: ghcr.io/jacob-roberts/cf-token-rotator:0.1.2
               args: ["--config", "/etc/cf-token-rotator/config.yaml"]
               envFrom:
                 - secretRef:
