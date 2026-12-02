@@ -10,7 +10,7 @@
   ],
   "timezone": "America/Los_Angeles",
   "schedule": [
-    "on monday"
+    "on tuesday"
   ],
   "minimumReleaseAge": "7 days",
   "automergeSchedule": ["* 6-23 * * *"],
