@@ -48,7 +48,7 @@ expires.
   `tokenName @ `, and never the current token or its own.
 - A consumer whose current token has any other name is refused, with an
   error telling you to rename it.
-- `-dry-run` changes nothing. That covers Cloudflare, Infisical, reloads and
+- `--dry-run` changes nothing. That covers Cloudflare, Infisical, reloads and
   state.
 - Infisical keeps a version history for each secret. If a new token turns
   out bad, restore the previous version: the old token is still valid
@@ -163,14 +163,14 @@ Store `cf-rotator@pve!rotator=<uuid>` as
    ```sh
    kubectl -n cf-token-rotator create job rot-dry --from=cronjob/cf-token-rotator \
      --dry-run=client -o json \
-     | jq '.spec.template.spec.containers[0].args += ["-dry-run"]' \
+     | jq '.spec.template.spec.containers[0].args += ["--dry-run"]' \
      | kubectl apply -f -
    kubectl -n cf-token-rotator logs -f job/rot-dry
    ```
-4. First real run, with `-force all`. Every consumer then gets a
+4. First real run, with `--force all`. Every consumer then gets a
    rotator-issued token and is reloaded, so nothing is left on the old
-   shared token. Run it the same way, replacing `-dry-run` with `-force` and
-   `all`.
+   shared token. Run it the same way, replacing `"--dry-run"` with
+   `"--force", "all"`.
 5. Once everything renews cleanly, revoke the **old shared token(s)** by
    hand. They aren't named `homelab/...`, so the rotator never touches them.
 6. Unsuspend the CronJob (`suspend: false` in `cronjob.yaml`) in a PR.
@@ -179,11 +179,11 @@ Store `cf-rotator@pve!rotator=<uuid>` as
 
 | Flag | Meaning |
 |---|---|
-| `-config` | config path (default `/etc/cf-token-rotator/config.yaml`) |
-| `-dry-run` | log only |
-| `-force a,b` / `-force all` | rotate now, whatever the token's age |
-| `-only a,b` | process only these consumers |
-| `-validate` | check the config file and exit |
+| `--config` | config path (default `/etc/cf-token-rotator/config.yaml`) |
+| `--dry-run` | log only |
+| `--force a,b` / `--force all` | rotate now, whatever the token's age |
+| `--only a,b` | process only these consumers |
+| `--validate` | check the config file and exit |
 
 Environment: `INFISICAL_CLIENT_ID` and `INFISICAL_CLIENT_SECRET`, or their
 `_FILE` variants.
@@ -192,5 +192,7 @@ Environment: `INFISICAL_CLIENT_ID` and `INFISICAL_CLIENT_SECRET`, or their
 
 ```sh
 cd tools/cf-token-rotator
-go test -race ./...   # also validates the real config.yaml
+cargo test    # also validates the real config.yaml
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
 ```

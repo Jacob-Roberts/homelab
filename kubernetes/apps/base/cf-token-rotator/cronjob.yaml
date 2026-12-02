@@ -33,7 +33,7 @@ spec:
           containers:
             - name: rotator
               image: ghcr.io/jacob-roberts/cf-token-rotator:0.1.0
-              args: ["-config", "/etc/cf-token-rotator/config.yaml"]
+              args: ["--config", "/etc/cf-token-rotator/config.yaml"]
               envFrom:
                 - secretRef:
                     name: cf-token-rotator-identity

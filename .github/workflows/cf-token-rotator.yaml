@@ -23,14 +23,12 @@ jobs:
         working-directory: tools/cf-token-rotator
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: tools/cf-token-rotator/go.mod
-          cache-dependency-path: tools/cf-token-rotator/go.sum
-      - run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
-      - run: go vet ./...
+      # rustup on the runner installs the toolchain pinned in
+      # tools/cf-token-rotator/rust-toolchain.toml on first use.
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
       # Also validates kubernetes/apps/base/cf-token-rotator/config.yaml.
-      - run: go test -race ./...
+      - run: cargo test --locked
 
   image:
     needs: test
