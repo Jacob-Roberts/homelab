@@ -72,6 +72,7 @@ jobs:
             org.opencontainers.image.documentation=https://github.com/${{ github.repository }}/blob/main/tools/cf-token-rotator/README.md
             org.opencontainers.image.authors=${{ github.repository_owner }}
             org.opencontainers.image.vendor=${{ github.repository_owner }}
+            org.opencontainers.image.licenses=MIT
             org.opencontainers.image.base.name=${{ steps.base.outputs.name }}
             org.opencontainers.image.base.digest=${{ steps.base.outputs.digest }}
           annotations: |
@@ -81,6 +82,7 @@ jobs:
             org.opencontainers.image.documentation=https://github.com/${{ github.repository }}/blob/main/tools/cf-token-rotator/README.md
             org.opencontainers.image.authors=${{ github.repository_owner }}
             org.opencontainers.image.vendor=${{ github.repository_owner }}
+            org.opencontainers.image.licenses=MIT
             org.opencontainers.image.base.name=${{ steps.base.outputs.name }}
             org.opencontainers.image.base.digest=${{ steps.base.outputs.digest }}
       - if: env.RELEASE == 'true'
@@ -107,7 +109,7 @@ jobs:
           dir=$(mktemp -d)
           tar -xf /tmp/image.tar -C "$dir"
           blob() { echo "$dir/blobs/${1%%:*}/${1#*:}"; }
-          keys="created revision version source url documentation title description authors vendor base.name base.digest"
+          keys="created revision version source url documentation title description authors vendor licenses base.name base.digest"
           fail=0
           check() { # $1: JSON object, $2: where it came from
             for k in $keys; do
