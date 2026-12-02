@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "tools/cf-token-rotator/**"
+      - "kubernetes/apps/base/cf-token-rotator/config.yaml"
       - ".github/workflows/cf-token-rotator.yaml"
   push:
     # Release: git tag cf-token-rotator/v0.1.0 && git push origin cf-token-rotator/v0.1.0
@@ -26,7 +27,7 @@ jobs:
       # tools/cf-token-rotator/rust-toolchain.toml on first use.
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
-      # Also validates config.example.yaml.
+      # Also validates config.example.yaml and the deployed config.yaml.
       - run: cargo test --locked
 
   image:

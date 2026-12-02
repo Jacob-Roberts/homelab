@@ -408,6 +408,13 @@ mod tests {
     }
 
     #[test]
+    fn deployed_config_validates() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../kubernetes/apps/base/cf-token-rotator/config.yaml");
+        Config::load(&path).unwrap();
+    }
+
+    #[test]
     fn unknown_reload_type_is_rejected() {
         let yaml = r#"
 infisical: {projectId: p}
