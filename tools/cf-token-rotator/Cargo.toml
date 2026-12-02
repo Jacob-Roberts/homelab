@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 publish = false
+license = "MIT"
 description = "Rotates Cloudflare API tokens, distributes them via Infisical, reloads consumers and revokes the old tokens."
 
 [dependencies]

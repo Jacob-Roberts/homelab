@@ -25,6 +25,14 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     && cp "target/$(cat /rust-target)/release/cf-token-rotator" /cf-token-rotator
 
 FROM gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f
+# Static OCI labels for local builds. CI sets these plus created, revision,
+# version and base.* (see .github/workflows/cf-token-rotator.yaml).
+LABEL org.opencontainers.image.title="cf-token-rotator" \
+      org.opencontainers.image.description="Rotates Cloudflare API tokens, distributes them via Infisical, reloads consumers and revokes the old tokens." \
+      org.opencontainers.image.source="https://github.com/Jacob-Roberts/homelab" \
+      org.opencontainers.image.url="https://github.com/Jacob-Roberts/homelab/tree/main/tools/cf-token-rotator" \
+      org.opencontainers.image.documentation="https://github.com/Jacob-Roberts/homelab/blob/main/tools/cf-token-rotator/README.md" \
+      org.opencontainers.image.licenses="MIT"
 COPY --from=build /cf-token-rotator /cf-token-rotator
 USER 65532:65532
 ENTRYPOINT ["/cf-token-rotator"]
