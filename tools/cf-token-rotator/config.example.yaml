@@ -1,0 +1,63 @@
+# Example cf-token-rotator config showing every reload type. The deployed
+# config lives next to the CronJob manifests. `cargo test` validates this file.
+infisical:
+  siteUrl: https://app.infisical.com
+  projectId: 00000000-0000-0000-0000-000000000000
+
+cloudflare:
+  accountId: {environment: prod, path: /global/cf-token-rotator, key: CLOUDFLARE_ACCOUNT_ID}
+  # Account-owned token with only "Account API Tokens: Edit".
+  rotatorToken: {environment: prod, path: /global/cf-token-rotator, key: CLOUDFLARE_ROTATOR_TOKEN}
+
+rotation:
+  interval: 30d   # issue a new token once the current one is this old
+  grace: 24h      # keep the previous token valid this long after every reload succeeds
+  settle: 1h      # previous token used later than reload+settle -> do not revoke, alert
+  expiry: 60d     # expires_on for new tokens (0 = none)
+
+state: {environment: prod, path: /global/cf-token-rotator, key: STATE}
+
+ntfy:
+  url: {environment: prod, path: /global/cf-token-rotator, key: NTFY_URL}
+  # token: {environment: prod, path: /global/cf-token-rotator, key: NTFY_TOKEN}
+
+# The first target of each consumer is its source of truth.
+consumers:
+  - name: cert-manager
+    tokenName: homelab/cert-manager
+    targets:
+      - {environment: prod, path: /cluster/k8s, key: CLOUDFLARE_API_TOKEN_CERT_MANAGER}
+    reload:
+      - {type: k8s-secret, namespace: cert-manager, secret: cloudflare-api-token, secretKey: api-token}
+
+  - name: external-dns
+    tokenName: homelab/external-dns
+    targets:
+      - {environment: prod, path: /cluster/k8s, key: CLOUDFLARE_API_TOKEN_EXTERNAL_DNS}
+    reload:
+      - {type: k8s-secret, namespace: external-dns, secret: cloudflare-api-token, secretKey: api-token, timeout: 10m}
+      - {type: k8s-rollout, namespace: external-dns, deployment: external-dns}
+
+  - name: traefik-host1
+    tokenName: homelab/traefik-host1
+    targets:
+      - {environment: prod, path: /host1/traefik, key: CF_DNS_API_TOKEN}
+    reload:
+      - type: doco-cd
+        url: http://100.64.0.1:9120
+        project: traefik
+        apiKey: {environment: prod, path: /host1/doco-cd, key: API_SECRET}
+        timeout: 3m
+
+  - name: proxmox
+    tokenName: homelab/proxmox
+    disabled: true
+    targets:
+      - {environment: prod, path: /host1/proxmox, key: CF_DNS_API_TOKEN}
+    reload:
+      - type: proxmox
+        url: https://proxmox.example.com:8006
+        plugin: cloudflare
+        tokenVar: CF_Token
+        apiKey: {environment: prod, path: /host1/proxmox, key: CF_ROTATOR_PVE_API_TOKEN}
+        insecureSkipVerify: false
