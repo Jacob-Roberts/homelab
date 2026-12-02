@@ -97,14 +97,14 @@ consumers:
         project: traefik
         apiKey: {environment: prod, path: /iad1-node-1/doco-cd, key: API_SECRET}
 
-  - name: proxmox
-    tokenName: homelab/proxmox
-    targets:
-      - {environment: prod, path: /pbj/proxmox, key: CF_DNS_API_TOKEN}
-    reload:
-      - type: proxmox
-        url: https://proxmox.pbj.jakerob.pro:8006
-        plugin: cloudflare          # Datacenter -> ACME -> Challenge Plugins -> ID
-        tokenVar: CF_Token
-        # "user@realm!tokenid=uuid" for a PVE API token with Sys.Modify on /
-        apiKey: {environment: prod, path: /pbj/proxmox, key: CF_ROTATOR_PVE_API_TOKEN}
+  # - name: proxmox
+  #   tokenName: homelab/proxmox
+  #   targets:
+  #     - {environment: prod, path: /pbj/proxmox, key: CF_DNS_API_TOKEN}
+  #   reload:
+  #     - type: proxmox
+  #       url: https://proxmox.pbj.jakerob.pro:8006
+  #       plugin: cloudflare          # Datacenter -> ACME -> Challenge Plugins -> ID
+  #       tokenVar: CF_Token
+  #       # "user@realm!tokenid=uuid" for a PVE API token with Sys.Modify on /
+  #       apiKey: {environment: prod, path: /pbj/proxmox, key: CF_ROTATOR_PVE_API_TOKEN}
