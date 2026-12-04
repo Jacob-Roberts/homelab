@@ -84,6 +84,13 @@
         "ghcr.io/jacob-roberts/social-signal-backend"
       ],
       "enabled": false
+    },
+    {
+      "description": "Hold meilisearch at 1.55 (upgrades need a manual migration)",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/getmeili/meilisearch"],
+      "allowedVersions": "<1.56.0",
+      "automerge": false
     }
   ],
   "ignoreDeps": [
