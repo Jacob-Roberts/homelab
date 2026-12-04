@@ -30,13 +30,67 @@ spec:
             runAsGroup: 65532
             seccompProfile:
               type: RuntimeDefault
+          initContainers:
+            # NetBird peer for reaching the doco-cd APIs, which listen only on
+            # each host's NetBird IP. Netstack (userspace) mode needs no
+            # NET_ADMIN or /dev/net/tun; it exposes an unauthenticated SOCKS5
+            # proxy on 127.0.0.1:1080 that only the doco-cd reloads use
+            # (`proxy:` in config.yaml). Each run registers an ephemeral peer
+            # that NetBird deletes 10 minutes after the pod ends.
+            # Native sidecar: the rotator starts once the startup probe
+            # passes, and the Job completes when the rotator exits.
+            - name: netbird
+              image: docker.io/netbirdio/netbird:0.83.2-rootless@sha256:23acf9191db22ba009e336496806381fa2311649609982d72cb722e5e97c3a43
+              restartPolicy: Always
+              env:
+                - name: NB_SETUP_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: cf-token-rotator-identity
+                      key: NETBIRD_SETUP_KEY
+                - name: NB_HOSTNAME
+                  value: cf-token-rotator
+                - name: NB_LOG_FILE
+                  value: console
+              startupProbe:
+                exec:
+                  command: ["netbird", "status", "--check", "startup"]
+                periodSeconds: 2
+                failureThreshold: 60
+              volumeMounts:
+                - name: netbird-state
+                  mountPath: /var/lib/netbird
+                - name: tmp
+                  mountPath: /tmp
+              securityContext:
+                # The image's `netbird` user (alpine adduser -D).
+                runAsUser: 1000
+                runAsGroup: 1000
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                limits:
+                  memory: 256Mi
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
           containers:
             - name: rotator
-              image: ghcr.io/jacob-roberts/cf-token-rotator:0.1.2
+              image: ghcr.io/jacob-roberts/cf-token-rotator:0.1.3
               args: ["--config", "/etc/cf-token-rotator/config.yaml"]
-              envFrom:
-                - secretRef:
-                    name: cf-token-rotator-identity
+              env:
+                - name: INFISICAL_CLIENT_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: cf-token-rotator-identity
+                      key: INFISICAL_CLIENT_ID
+                - name: INFISICAL_CLIENT_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: cf-token-rotator-identity
+                      key: INFISICAL_CLIENT_SECRET
               volumeMounts:
                 - name: config
                   mountPath: /etc/cf-token-rotator
@@ -54,6 +108,10 @@ spec:
                   cpu: 10m
                   memory: 16Mi
           volumes:
+            - name: netbird-state
+              emptyDir: {}
+            - name: tmp
+              emptyDir: {}
             - name: config
               configMap:
                 name: cf-token-rotator-config
