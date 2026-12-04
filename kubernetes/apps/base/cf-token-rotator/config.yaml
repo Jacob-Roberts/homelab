@@ -99,8 +99,6 @@ consumers:
 
   - name: proxmox-pbj-hv-1
     tokenName: homelab/proxmox-pbj-hv-1
-    # Haven't yet setup proxmox
-    disabled: true
     targets:
       - {environment: prod, path: /pbj/proxmox, key: CF_DNS_API_TOKEN}
     reload:
