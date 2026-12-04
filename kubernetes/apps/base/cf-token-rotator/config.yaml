@@ -41,7 +41,9 @@ consumers:
       - {environment: prod, path: /pbj/k8s, key: CLOUDFLARE_API_TOKEN_EXTERNAL_DNS}
     reload:
       - {type: k8s-secret, namespace: external-dns, secret: cloudflare-api-token, secretKey: api-token}
-      - {type: k8s-rollout, namespace: external-dns, deployment: external-dns}
+      # Flux names the Helm release <targetNamespace>-<name>, and the chart
+      # names the Deployment after the release.
+      - {type: k8s-rollout, namespace: external-dns, deployment: external-dns-external-dns}
 
   - name: traefik-pbj
     tokenName: homelab/traefik-pbj

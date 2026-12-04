@@ -44,7 +44,7 @@ rules:
     verbs: [get]
   - apiGroups: [apps]
     resources: [deployments]
-    resourceNames: [external-dns]
+    resourceNames: [external-dns-external-dns]
     verbs: [get, patch]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
