@@ -386,18 +386,20 @@ locals {
       proxied = false
     },
     "pbj-node-7" = {
-      name    = "pbj-node-7.jakerob.pro"
-      type    = "A"
-      content = "192.168.42.110"
-      ttl     = 1
-      proxied = false
+      name        = "pbj-node-7.jakerob.pro"
+      type        = "A"
+      description = "home assistant"
+      content     = "192.168.42.110"
+      ttl         = 1
+      proxied     = false
     },
     "pbj-node-7-v6" = {
-      name    = "pbj-node-7.jakerob.pro"
-      type    = "AAAA"
-      content = "2601:640:8000:1750:fe9b:6ec:5908:f793"
-      ttl     = 1
-      proxied = false
+      name        = "pbj-node-7.jakerob.pro"
+      type        = "AAAA"
+      description = "home assistant"
+      content     = "2601:640:8000:1750:fe9b:6ec:5908:f793"
+      ttl         = 1
+      proxied     = false
     },
     "homeassistant" = {
       name    = "homeassistant.jakerob.pro"
