@@ -39,7 +39,9 @@ private: make the package public, or give the cluster an imagePullSecret.
    - `k8s-rollout`: `rollout restart`, then waits for the rollout.
    - `doco-cd`: `POST /v1/api/project/traefik/recreate`. A recreate fetches
      `external_secrets` from Infisical again, so Traefik restarts with the
-     new token.
+     new token. With `proxy:` set, the call goes through that proxy, and
+     connection failures are retried for 90 seconds while the NetBird tunnel
+     comes up.
    - `proxmox`: rewrites `CF_Token` in the ACME plugin data and keeps the
      other keys.
 
@@ -123,8 +125,9 @@ reuse the operator's identity.
 
 Store its credentials as `INFISICAL_CLIENT_ID` and `INFISICAL_CLIENT_SECRET`
 under `/global/cf-token-rotator/identity`. The cluster's existing operator
-identity (`infisical-auth`) needs **read** on that folder to sync it into
-the CronJob's Secret.
+identity (`infisical-auth`) needs **read** on that folder and on
+`/global/cf-token-rotator` (for `NETBIRD_SETUP_KEY`, step 5) to sync them
+into the CronJob's Secret.
 
 ### 4. ntfy
 
@@ -143,8 +146,23 @@ sudo chmod 600 /opt/doco-cd/api_secret
 
 Store the same value at `/<host-path>/doco-cd/API_SECRET` (`/pbj`,
 `/pbj-pi-1`, `/slc1-node-3`, `/iad1-node-1`). The API listens on
-`<netbird-ip>:9120` only. Add a Netbird ACL so that only the k8s nodes can
-reach port 9120 on these hosts.
+`<netbird-ip>:9120` only.
+
+The cluster isn't on NetBird, so the CronJob pod runs a NetBird sidecar in
+netstack (userspace) mode. That mode needs no extra privileges, so the
+namespace keeps the `restricted` Pod Security level. The doco-cd reloads go
+through its SOCKS5 proxy (`proxy: socks5://127.0.0.1:1080` in the config).
+In the NetBird dashboard:
+
+- Create a group `cf-token-rotator`.
+- Create a **reusable, ephemeral** setup key that auto-assigns that group.
+  Ephemeral peers are deleted 10 minutes after they go offline, so the daily
+  runs don't pile up peers.
+- Add a policy: `cf-token-rotator` → the Docker hosts, **TCP 9120** only.
+
+Store the key as `/global/cf-token-rotator/NETBIRD_SETUP_KEY`. The operator
+identity syncs it into the `cf-token-rotator-identity` Secret, and only the
+sidecar reads it.
 
 **sgu1** has no Netbird IP in the repo yet. To enable it: add
 `NETBIRD_IP_V4` and `compose.api.yaml` to its doco-cd entry in

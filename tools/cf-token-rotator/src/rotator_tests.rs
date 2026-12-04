@@ -267,6 +267,7 @@ impl Harness {
                     project: "traefik".into(),
                     api_key: SecretRef::new("prod", "/pbj/doco-cd", "API_SECRET"),
                     timeout: None,
+                    proxy: None,
                 }],
             }],
         };

@@ -51,6 +51,7 @@ consumers:
       - type: doco-cd
         url: http://100.107.80.160:9120
         project: traefik
+        proxy: socks5://127.0.0.1:1080   # NetBird sidecar, see cronjob.yaml
         apiKey: {environment: prod, path: /pbj/doco-cd, key: API_SECRET}
 
   - name: traefik-pbj-pi
@@ -61,6 +62,7 @@ consumers:
       - type: doco-cd
         url: http://100.107.156.239:9120
         project: traefik
+        proxy: socks5://127.0.0.1:1080   # NetBird sidecar, see cronjob.yaml
         apiKey: {environment: prod, path: /pbj-pi-1/doco-cd, key: API_SECRET}
 
   - name: traefik-sgu1
@@ -75,6 +77,7 @@ consumers:
       - type: doco-cd
         url: http://SGU1-NETBIRD-IP:9120
         project: traefik
+        proxy: socks5://127.0.0.1:1080   # NetBird sidecar, see cronjob.yaml
         apiKey: {environment: prod, path: /sgu1-node-1/doco-cd, key: API_SECRET}
 
   - name: traefik-slc1
@@ -85,6 +88,7 @@ consumers:
       - type: doco-cd
         url: http://100.107.184.93:9120
         project: traefik
+        proxy: socks5://127.0.0.1:1080   # NetBird sidecar, see cronjob.yaml
         apiKey: {environment: prod, path: /slc1-node-3/doco-cd, key: API_SECRET}
 
   - name: traefik-iad1
@@ -95,6 +99,7 @@ consumers:
       - type: doco-cd
         url: http://100.107.140.137:9120
         project: traefik
+        proxy: socks5://127.0.0.1:1080   # NetBird sidecar, see cronjob.yaml
         apiKey: {environment: prod, path: /iad1-node-1/doco-cd, key: API_SECRET}
 
   - name: proxmox-pbj-hv-1

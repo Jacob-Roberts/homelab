@@ -198,6 +198,10 @@ pub enum ReloadSpec {
         api_key: SecretRef,
         #[serde(default, deserialize_with = "de_opt_duration")]
         timeout: Option<Duration>,
+        /// Proxy for the API call, e.g. "socks5://127.0.0.1:1080" for a
+        /// NetBird sidecar in netstack mode. Only this call uses it.
+        #[serde(default)]
+        proxy: Option<String>,
     },
     /// Rewrite one key of a Proxmox ACME DNS plugin's data.
     Proxmox {
@@ -245,9 +249,14 @@ impl ReloadSpec {
                 url,
                 project,
                 api_key,
+                proxy,
                 ..
             } => {
                 api_key.validate()?;
+                if let Some(p) = proxy {
+                    reqwest::Proxy::all(p.as_str())
+                        .with_context(|| format!("invalid proxy {p:?}"))?;
+                }
                 vec![("url", url), ("project", project)]
             }
             Self::Proxmox {
@@ -412,6 +421,15 @@ mod tests {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../kubernetes/apps/base/cf-token-rotator/config.yaml");
         Config::load(&path).unwrap();
+    }
+
+    #[test]
+    fn invalid_proxy_is_rejected() {
+        let spec: ReloadSpec = serde_yaml_ng::from_str(
+            "{type: doco-cd, url: 'http://x', project: p, proxy: '::nope', apiKey: {environment: prod, path: /x, key: K}}",
+        )
+        .unwrap();
+        assert!(spec.validate().is_err());
     }
 
     #[test]

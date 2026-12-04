@@ -122,11 +122,13 @@ impl ReloaderFactory for DefaultReloaders {
                 project,
                 api_key,
                 timeout,
+                proxy,
             } => Box::new(DocoCd {
                 url: url.trim_end_matches('/').into(),
                 project: project.clone(),
                 api_key: self.secret(api_key).await?,
                 timeout: timeout.unwrap_or(Duration::from_secs(180)),
+                proxy: proxy.clone(),
             }),
             ReloadSpec::Proxmox {
                 url,
@@ -323,24 +325,52 @@ struct DocoCd {
     project: String,
     api_key: String,
     timeout: Duration,
+    proxy: Option<String>,
 }
+
+/// How long to keep retrying when the doco-cd host can't be reached at all.
+/// Over a NetBird sidecar the tunnel to a peer can take a few seconds to come
+/// up after the sidecar reports ready.
+const DOCO_CD_CONNECT_RETRY: Duration = Duration::from_secs(90);
 
 #[async_trait]
 impl Reloader for DocoCd {
     fn describe(&self) -> String {
-        format!("doco-cd recreate {} at {}", self.project, self.url)
+        match &self.proxy {
+            Some(p) => format!("doco-cd recreate {} at {} via {p}", self.project, self.url),
+            None => format!("doco-cd recreate {} at {}", self.project, self.url),
+        }
     }
 
     async fn reload(&self, _token: &str) -> Result<()> {
         let url = format!("{}/v1/api/project/{}/recreate", self.url, self.project);
-        let resp = reqwest::Client::builder()
+        let mut client = reqwest::Client::builder()
             .timeout(self.timeout + Duration::from_secs(60))
-            .build()?
-            .post(url)
-            .query(&[("timeout", self.timeout.as_secs())])
-            .header("x-api-key", &self.api_key)
-            .send()
-            .await?;
+            .connect_timeout(Duration::from_secs(10));
+        client = match &self.proxy {
+            Some(p) => client.proxy(reqwest::Proxy::all(p.as_str())?),
+            None => client.no_proxy(),
+        };
+        let client = client.build()?;
+        let send = || {
+            client
+                .post(&url)
+                .query(&[("timeout", self.timeout.as_secs())])
+                .header("x-api-key", &self.api_key)
+                .send()
+        };
+        // Retry only failures to connect: then the request never reached
+        // doco-cd. Anything else (including a timeout mid-recreate) is final.
+        let deadline = Instant::now() + DOCO_CD_CONNECT_RETRY;
+        let resp = loop {
+            match send().await {
+                Err(e) if e.is_connect() && Instant::now() < deadline => {
+                    tracing::info!(project = %self.project, url = %self.url, err = %e, "doco-cd not reachable yet, retrying");
+                    sleep(Duration::from_secs(5)).await;
+                }
+                r => break r.with_context(|| format!("doco-cd recreate {}", self.project))?,
+            }
+        };
         let status = resp.status();
         if !status.is_success() {
             bail!(

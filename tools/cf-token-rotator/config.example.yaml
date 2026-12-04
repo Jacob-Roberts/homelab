@@ -48,6 +48,9 @@ consumers:
         project: traefik
         apiKey: {environment: prod, path: /host1/doco-cd, key: API_SECRET}
         timeout: 3m
+        # Optional. Reach the host through a NetBird sidecar (netstack mode)
+        # instead of the pod network.
+        proxy: socks5://127.0.0.1:1080
 
   - name: proxmox
     tokenName: homelab/proxmox
