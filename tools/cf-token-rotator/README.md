@@ -4,7 +4,7 @@ Rotates the Cloudflare API tokens used by cert-manager, external-dns, Traefik
 on every Docker host, and the Proxmox ACME plugin. It uses no paid Infisical
 features.
 
-Runs daily as a suspended-by-default CronJob
+Runs daily at 10:17 America/Los_Angeles as a CronJob
 (`kubernetes/apps/base/cf-token-rotator`). Deployed config:
 `kubernetes/apps/base/cf-token-rotator/config.yaml`. The schema, with every
 reload type, is shown in [`config.example.yaml`](config.example.yaml).

@@ -13,9 +13,9 @@ spec:
   startingDeadlineSeconds: 3600
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 5
-  # Ships suspended. Do a manual dry run first (see
-  # tools/cf-token-rotator/README.md), then unsuspend in a PR.
-  suspend: true
+  # Set to true to pause rotation. Manual runs (`kubectl create job --from`)
+  # still work while suspended; see tools/cf-token-rotator/README.md.
+  suspend: false
   jobTemplate:
     spec:
       backoffLimit: 0
