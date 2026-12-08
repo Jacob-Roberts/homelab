@@ -52,3 +52,4 @@ services:
       traefik.http.routers.jellyfin-prod-1-https.rule: Host(`${JELLYFIN_URL}`)
       traefik.http.routers.jellyfin-prod-1-https.tls: "true"
       traefik.http.routers.jellyfin-prod-1-https.tls.certresolver: cloudflare
+      traefik.http.routers.jellyfin-prod-1-https.tls.options: "mintls12@file"
