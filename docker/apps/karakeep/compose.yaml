@@ -77,7 +77,7 @@ services:
           memory: 512M
 
   meilisearch:
-    image: docker.io/getmeili/meilisearch:v1.55.0
+    image: docker.io/getmeili/meilisearch:v1.55.0@sha256:ff546679970126f8822e15d1b6a06bfbff1f2ce2e43f810cfb5258012f92de5c
     restart: unless-stopped
     environment:
       MEILI_MASTER_KEY: "${MEILI_MASTER_KEY}"
