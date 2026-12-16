@@ -75,10 +75,6 @@ http:
       service: pbj-tunnel
       tls:
         certResolver: letsencrypt
-        # Older Jellyfin clients (TVs) need TLS 1.2. Set it here, where the
-        # client handshake ends; the site hops use default options so the
-        # SNI/Host TLS options match (a mismatch makes Traefik return 421).
-        options: mintls12@file
 
     karakeep-pbj-http:
       entrypoints: web
@@ -161,10 +157,6 @@ http:
       service: slc1-tunnel
       tls:
         certResolver: letsencrypt
-        # Older Jellyfin clients (TVs) need TLS 1.2. Set it here, where the
-        # client handshake ends; the site hops use default options so the
-        # SNI/Host TLS options match (a mismatch makes Traefik return 421).
-        options: mintls12@file
 
     photos-slc1-http:
       entrypoints: web
