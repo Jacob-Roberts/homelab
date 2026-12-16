@@ -346,7 +346,7 @@ locals {
     "pbj-storage-1-v6" = {
       name    = "pbj-storage-1.jakerob.pro"
       type    = "AAAA"
-      content = "2601:647:4300:c3d0"
+      content = "2601:647:4300:c3d0:2e2:69ff:fe7d:3c39"
       ttl     = 1
       proxied = false
     },
