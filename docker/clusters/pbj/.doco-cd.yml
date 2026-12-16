@@ -21,7 +21,7 @@ compose_files: [compose.yaml, compose.ipv6.yaml, compose_external.yaml, compose_
 environment:
     DOCKER_GROUP_ID: "988"
     HOST_IP_V4: "192.168.42.120"
-    HOST_IP_V6: "2601:640:8000:1750:be24:11ff:feea:1964"
+    HOST_IP_V6: "2601:647:4300:c3d0:be24:11ff:feea:1964"
     NETBIRD_IP_V4: "100.107.80.160"
     NETBIRD_IP_V6: "fdbd:db6a:5351:2c4:4c58:8c56:c12c:5498"
     TRAEFIK_INTERNAL_URL: "traefik.pbj.jakerob.pro"
