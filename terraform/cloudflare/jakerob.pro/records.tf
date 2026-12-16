@@ -794,7 +794,7 @@ locals {
     "pbj-workstation-2" = {
       name    = "pbj-workstation-2.jakerob.pro"
       type    = "A"
-      content = "192.168.42.21"
+      content = "192.168.42.20"
       ttl     = 1
       proxied = false
     },
