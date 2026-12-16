@@ -6,7 +6,7 @@ volumes:
 
 services:
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.1-cuda@sha256:aaa7eb0f47e3815a1c575790085474e01c129df7c47ffbbcbfd80947d4c41339
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3-cuda@sha256:e4b1e10e9b93e00f54f352d993af68902eae5284577736e64e72606e2c749165
     container_name: immich-machine-learning
     # For hardware acceleration, add one of -[armnn, cuda, openvino] to the image tag.
     # Example tag: ${IMMICH_VERSION:-release}-cuda
