@@ -4,7 +4,7 @@
 # the stack as its own after the bootstrap.
 name: doco-cd
 working_dir: docker/infrastructure/doco-cd
-compose_files: [compose.yaml, compose.api.yaml]
+compose_files: [compose.yaml, compose.api.yaml, compose.docker-config.yaml]
 timeout: 120
 environment:
     TZ: America/New_York
