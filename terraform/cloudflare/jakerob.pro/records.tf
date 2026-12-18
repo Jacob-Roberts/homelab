@@ -339,7 +339,7 @@ locals {
     "pbj-storage-1" = {
       name    = "pbj-storage-1.jakerob.pro"
       type    = "A"
-      content = "192.168.42.14"
+      content = "192.168.42.111"
       ttl     = 1
       proxied = false
     },
