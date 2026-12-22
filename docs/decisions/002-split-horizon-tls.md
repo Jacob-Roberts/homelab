@@ -12,7 +12,7 @@ where the client resolves them:
 | Client | Resolves to | TLS terminates at |
 |--------|-------------|-------------------|
 | Public internet | `iad1-node-1` (150.136.144.201) | IAD1 external Traefik |
-| Local network | SLC1 (192.168.97.133) | SLC1 Traefik |
+| Local network | SLC1 (192.168.192.116) | SLC1 Traefik |
 
 `auth.autovation.com` is the clearest example: public DNS points at IAD1, while
 local split-horizon DNS points at SLC1.

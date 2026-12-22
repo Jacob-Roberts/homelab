@@ -54,7 +54,7 @@ name: webnut
 working_dir: docker/apps/webnut
 compose_files: [compose.yaml]
 environment:
-    UPS_HOST: 192.168.97.73
+    UPS_HOST: 100.107.140.120
     UPS_PORT: "3493"
     WEBNUT_URL: webnut.slc1.jakerob.pro
 external_secrets:

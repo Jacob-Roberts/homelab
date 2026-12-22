@@ -529,24 +529,10 @@ locals {
       ttl     = 1
       proxied = false
     },
-    "slc1-node-1" = {
-      name    = "slc1-node-1.jakerob.pro"
-      type    = "A"
-      content = "192.168.97.36"
-      ttl     = 1
-      proxied = false
-    },
-    "slc1-node-2" = {
-      name    = "slc1-node-2.jakerob.pro"
-      type    = "A"
-      content = "192.168.97.92"
-      ttl     = 1
-      proxied = false
-    },
     "slc1-pi-1" = {
       name    = "slc1-pi-1.jakerob.pro"
       type    = "A"
-      content = "192.168.97.73"
+      content = "192.168.192.116"
       ttl     = 1
       proxied = false
     },
@@ -567,7 +553,7 @@ locals {
     "slc1-node-3" = {
       name    = "slc1-node-3.jakerob.pro"
       type    = "A"
-      content = "192.168.97.133"
+      content = "192.168.192.165"
       ttl     = 1
       proxied = false
     },
@@ -582,13 +568,6 @@ locals {
       name    = "slc1-node-3.vpn.jakerob.pro"
       type    = "AAAA"
       content = "fdbd:db6a:5351:2c4:11e3:6773:f852:32d5"
-      ttl     = 1
-      proxied = false
-    },
-    "slc1-nut-1" = {
-      name    = "slc1-nut-1.jakerob.pro"
-      type    = "A"
-      content = "192.168.97.28"
       ttl     = 1
       proxied = false
     },
