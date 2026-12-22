@@ -595,14 +595,7 @@ locals {
     "slc1-hv-1" = {
       name    = "slc1-hv-1.jakerob.pro"
       type    = "A"
-      content = "192.168.97.34"
-      ttl     = 1
-      proxied = false
-    },
-    "slc1-storage-1" = {
-      name    = "slc1-storage-1.jakerob.pro"
-      type    = "A"
-      content = "192.168.97.27"
+      content = "192.168.192.173"
       ttl     = 1
       proxied = false
     },
