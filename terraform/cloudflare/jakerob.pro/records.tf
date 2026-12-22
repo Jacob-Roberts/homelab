@@ -599,6 +599,20 @@ locals {
       ttl     = 1
       proxied = false
     },
+    "slc1-hv-1-vpn" = {
+      name    = "slc1-hv-1.vpn.jakerob.pro"
+      type    = "A"
+      content = "100.107.27.143"
+      ttl     = 1
+      proxied = false
+    },
+    "slc1-hv-1-vpn-v6" = {
+      name    = "slc1-hv-1.vpn.jakerob.pro"
+      type    = "AAAA"
+      content = "fdbd:db6a:5351:2c4:1c0c:a91b:d176:6c55"
+      ttl     = 1
+      proxied = false
+    },
     "slc1-storage-1-vpn" = {
       name    = "slc1-storage-1.vpn.jakerob.pro"
       type    = "A"
@@ -729,7 +743,7 @@ locals {
     "proxmox-slc1" = {
       name    = "proxmox.slc1.jakerob.pro"
       type    = "CNAME"
-      content = "slc1-hv-1.jakerob.pro"
+      content = "slc1-hv-1.vpn.jakerob.pro"
       ttl     = 1
       proxied = false
     },
