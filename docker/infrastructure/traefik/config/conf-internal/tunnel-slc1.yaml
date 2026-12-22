@@ -41,11 +41,3 @@ http:
       service: traefik-external
       tls:
         certResolver: cloudflare
-
-    # Jellyfin (autovation)
-    jellyfin-slc1-https:
-      entrypoints: websecure
-      rule: "Host(`jellyfin.autovation.com`)"
-      service: traefik-external
-      tls:
-        certResolver: cloudflare

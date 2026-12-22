@@ -4,24 +4,9 @@ networks:
   webnut:
     external: true
     name: webnut_frontend
-  immich:
-    external: true
-    name: immich_frontend
-  jellyfin:
-    external: true
-    name: jellyfin_frontend
-  pocket-id:
-    external: true
-    name: pocket-id_frontend
-  syncthing:
-    external: true
-    name: syncthing_frontend
   whoami:
     external: true
     name: whoami_frontend
-  whoami-external:
-    external: true
-    name: whoami_frontend-external
 
 services:
   # *.slc1.jakerob.pro, VPN only
@@ -29,12 +14,3 @@ services:
     networks:
       - whoami
       - webnut
-      - jellyfin
-      - syncthing
-
-  # Public hostnames, reached through iad1 -> Netbird -> traefik-internal
-  traefik-external:
-    networks:
-      - whoami-external
-      - immich
-      - pocket-id
