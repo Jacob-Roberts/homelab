@@ -70,6 +70,11 @@ all:
     #   ansible_user: ansible-robot
     #   ansible_host: sgu1-node-1.vpn.jakerob.pro
 
+    # Raspberry Pi Model 3
+    sgu1-pi-1:
+      ansible_user: ansible-robot
+      ansible_host: sgu1-pi-1.vpn.jakerob.pro
+
   children:
     bootstrap:
       hosts:
@@ -109,6 +114,7 @@ all:
         slc1-pi-1:
         # sgu1-hv-1:
         # sgu1-node-1:
+        sgu1-pi-1:
     qemu:
       hosts:
         pbj-node-1:
@@ -124,7 +130,7 @@ all:
         slc1-node-3:
         iad1-node-1:
         # slc1-storage-1:
-        # sgu1-pi-1:
+        sgu1-pi-1:
 
     nut_primary_pbj:
       hosts:
