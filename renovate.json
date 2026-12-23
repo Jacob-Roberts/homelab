@@ -12,6 +12,38 @@
   "minimumReleaseAge": "7 days",
   "automergeSchedule": ["* 6-23 * * *"],
   "platformAutomerge": false,
+  "customManagers": [
+    {
+      "description": "Talos version of the prod cluster, and the pins that must move with it",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^kubernetes/infrastructure/talos-upgrades/versions\\.yaml$/",
+        "/^kubernetes/talos/prod/talos-patch\\.yaml$/",
+        "/^\\.github/workflows/e2e\\.yaml$/"
+      ],
+      "matchStrings": [
+        "talos_version: (?<currentValue>v\\d+\\.\\d+\\.\\d+)",
+        "factory\\.talos\\.dev/installer/[0-9a-f]+:(?<currentValue>v\\d+\\.\\d+\\.\\d+)",
+        "(?:talosctl-|talos-images-|siderolabs/talos/releases/download/|ghcr\\.io/siderolabs/talos:)(?<currentValue>v\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "talos-cluster",
+      "packageNameTemplate": "siderolabs/talos",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "description": "Kubernetes version of the prod cluster (the kubelet image Talos will pull)",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^kubernetes/infrastructure/talos-upgrades/versions\\.yaml$/"
+      ],
+      "matchStrings": [
+        "kubernetes_version: (?<currentValue>v\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "kubernetes-cluster",
+      "packageNameTemplate": "ghcr.io/siderolabs/kubelet",
+      "datasourceTemplate": "docker"
+    }
+  ],
   "packageRules": [
     {
       "matchUpdateTypes": ["patch", "pin"],
@@ -88,6 +120,16 @@
       "matchPackageNames": ["docker.io/getmeili/meilisearch"],
       "allowedVersions": "<1.56.0",
       "automerge": false
+    },
+    {
+      "description": "Merging these upgrades the prod cluster, so a human always merges. One PR per minor, because minors cannot be skipped. Keep this rule last.",
+      "matchDepNames": ["talos-cluster", "kubernetes-cluster"],
+      "automerge": false,
+      "pinDigests": false,
+      "separateMinorPatch": true,
+      "separateMultipleMinor": true,
+      "addLabels": ["cluster-upgrade"],
+      "prBodyNotes": ["**Merging this upgrades the prod cluster and causes downtime.** Follow `kubernetes/talos/prod/UPGRADES.md` first, including the etcd snapshot. For a Kubernetes minor, check that the running Talos version supports it."]
     }
   ],
   "ignoreDeps": [

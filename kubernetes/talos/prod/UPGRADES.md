@@ -57,9 +57,13 @@ The checker ships suspended. Do these in order:
 
 1. Read the release notes. Move one minor at a time, going to the latest patch of
    the current minor first. The checker refuses minor skips and minor downgrades.
-   Check that the new Talos supports the running Kubernetes version.
+   Check that Talos and Kubernetes support each other: a new Talos must support the
+   running Kubernetes, and Renovate may offer a Kubernetes minor that the running
+   Talos does not support yet.
 
-2. Open a PR. Prefer separate PRs for Talos and Kubernetes; if one PR changes
+2. Review the Renovate PR (label `cluster-upgrade`, never automerged), or open
+   one yourself. If Renovate offers several minors, merge the lowest first and let
+   it finish. Prefer separate PRs for Talos and Kubernetes; if one PR changes
    both, Talos goes first.
 
    | Upgrade    | Change |
@@ -68,7 +72,8 @@ The checker ships suspended. Do these in order:
    | Kubernetes | `kubernetes_version` in `versions.yaml` |
 
    For Talos, also bump the pins in `.github/workflows/e2e.yaml` so CI tests the
-   new version. CI does not test the upgrade itself.
+   new version. Renovate changes all of these together. CI does not test the
+   upgrade itself.
 
 3. Just before merging, take an etcd snapshot. There is no second etcd member to
    recover from. The file contains every Kubernetes Secret, so never commit it.
