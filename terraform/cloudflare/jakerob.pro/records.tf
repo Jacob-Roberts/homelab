@@ -245,6 +245,20 @@ locals {
       ttl     = 1
       proxied = false
     },
+    "pbj-hv-1-vpn" = {
+      name    = "pbj-hv-1.vpn.jakerob.pro"
+      type    = "A"
+      content = "100.107.220.37"
+      ttl     = 1
+      proxied = false
+    },
+    "pbj-hv-1-vpn-v6" = {
+      name    = "pbj-hv-1.vpn.jakerob.pro"
+      type    = "AAAA"
+      content = "fdbd:db6a:5351:2c4:7e90:e39f:e37b:2a71"
+      ttl     = 1
+      proxied = false
+    },
     "pbj-hv-2" = {
       name    = "pbj-hv-2.jakerob.pro"
       type    = "A"
@@ -259,6 +273,20 @@ locals {
       ttl     = 1
       proxied = false
     },
+    "pbj-hv-2-vpn" = {
+      name    = "pbj-hv-2.vpn.jakerob.pro"
+      type    = "A"
+      content = "100.107.166.165"
+      ttl     = 1
+      proxied = false
+    },
+    "pbj-hv-2-vpn-v6" = {
+      name    = "pbj-hv-2.vpn.jakerob.pro"
+      type    = "AAAA"
+      content = "fdbd:db6a:5351:2c4:8b31:38a5:5926:ef8e"
+      ttl     = 1
+      proxied = false
+    },
     "pbj-hv-3" = {
       name    = "pbj-hv-3.jakerob.pro"
       type    = "A"
@@ -270,6 +298,20 @@ locals {
       name    = "pbj-hv-3.jakerob.pro"
       type    = "AAAA"
       content = "2601:647:4300:c3d0:2c67:da71:4fb2:ce1a"
+      ttl     = 1
+      proxied = false
+    },
+    "pbj-hv-3-vpn" = {
+      name    = "pbj-hv-3.vpn.jakerob.pro"
+      type    = "A"
+      content = "100.107.130.77"
+      ttl     = 1
+      proxied = false
+    },
+    "pbj-hv-3-vpn-v6" = {
+      name    = "pbj-hv-3.vpn.jakerob.pro"
+      type    = "AAAA"
+      content = "fdbd:db6a:5351:2c4:67b3:38d5:1b41:6c57"
       ttl     = 1
       proxied = false
     },
