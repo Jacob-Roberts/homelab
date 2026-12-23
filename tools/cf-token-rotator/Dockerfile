@@ -1,6 +1,6 @@
 # Builds on the (amd64) build host and cross-compiles for arm64, which is much
 # faster than emulating the whole Rust build under QEMU.
-FROM --platform=$BUILDPLATFORM docker.io/library/rust:1.100-bookworm@sha256:49b7b30d7c9511319995d1d5f6ad7a1859588064d6d8cb67dac487c548d71d86 AS build
+FROM --platform=$BUILDPLATFORM docker.io/library/rust:1.100-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d AS build
 ARG TARGETARCH
 RUN case "$TARGETARCH" in \
       amd64) echo x86_64-unknown-linux-gnu > /rust-target ;; \
