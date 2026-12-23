@@ -1,0 +1,11 @@
+# Control plane only: Talos rejects this feature in worker configs.
+# Lets pods in the talos-upgrades namespace get Talos API credentials through a
+# talos.dev ServiceAccount. See UPGRADES.md.
+machine:
+  features:
+    kubernetesTalosAPIAccess:
+      enabled: true
+      allowedRoles:
+        - os:admin
+      allowedKubernetesNamespaces:
+        - talos-upgrades
