@@ -411,7 +411,7 @@ locals {
     "proxmox-pbj-cname" = {
       name    = "proxmox.pbj.jakerob.pro"
       type    = "CNAME"
-      content = "pbj-hv-1.jakerob.pro"
+      content = "pbj-hv-1.vpn.jakerob.pro"
       ttl     = 1
       proxied = false
     },
