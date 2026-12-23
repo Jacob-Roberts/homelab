@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - versions.yaml
+  - rbac.yaml
+  - talos-service-account.yaml
+  - checker.yaml
+  - upgrade.yaml
+configMapGenerator:
+  - name: talos-upgrade-scripts
+    namespace: talos-upgrades
+    files:
+      - scripts/check.sh
+      - scripts/upgrade.sh

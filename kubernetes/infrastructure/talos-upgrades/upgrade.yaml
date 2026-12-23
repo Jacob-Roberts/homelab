@@ -1,0 +1,78 @@
+# Template only: never scheduled. check.sh turns jobTemplate into one Job per
+# node (or one for Kubernetes), and fills in the target env vars, the talosctl
+# image tag, and an affinity that keeps the pod off the node being rebooted.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: talos-upgrade
+  namespace: talos-upgrades
+spec:
+  schedule: "0 0 1 1 *"
+  suspend: true
+  jobTemplate:
+    spec:
+      # A failure stops the rollout until a human deletes the Job.
+      backoffLimit: 0
+      activeDeadlineSeconds: 5400
+      template:
+        spec:
+          serviceAccountName: talos-upgrade-controller
+          restartPolicy: Never
+          # The only worker is upgraded from the control plane.
+          tolerations:
+            - key: node-role.kubernetes.io/control-plane
+              operator: Exists
+              effect: NoSchedule
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: upgrade
+              image: docker.io/alpine/k8s:1.37.1@sha256:712dc5385d1c1a3f83b747fa9e40f64d433a97f72ff42f9755ff7dd1f62846e4
+              command: ["bash", "/scripts/upgrade.sh"]
+              env:
+                - name: HOME
+                  value: /tmp
+                - name: TALOSCONFIG
+                  value: /var/run/secrets/talos.dev/config
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: talosctl
+                  mountPath: /opt/talosctl
+                  readOnly: true
+                - name: talos-api-credentials
+                  mountPath: /var/run/secrets/talos.dev
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                limits:
+                  memory: 512Mi
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+          volumes:
+            - name: scripts
+              configMap:
+                name: talos-upgrade-scripts
+            # The talosctl image is just the binary, with no shell or cp, so it
+            # is mounted as an image volume next to a shell and kubectl.
+            - name: talosctl
+              image:
+                reference: ghcr.io/siderolabs/talosctl:v1.14.2
+                pullPolicy: IfNotPresent
+            - name: talos-api-credentials
+              secret:
+                secretName: talos-api-credentials
+            - name: tmp
+              emptyDir: {}
