@@ -28,6 +28,9 @@ networks:
   whoami-external:
     external: true
     name: whoami_frontend-external
+  social-signal:
+    external: true
+    name: social-signal_frontend
 
 services:
   traefik-internal:
@@ -44,3 +47,4 @@ services:
       - pocket-id
       - joplin
       - plausible
+      - social-signal
