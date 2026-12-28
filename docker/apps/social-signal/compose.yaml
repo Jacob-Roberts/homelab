@@ -44,7 +44,7 @@ services:
       traefik.http.routers.socialsignal-https.entrypoints: websecure
       traefik.http.routers.socialsignal-https.rule: Host(`${API_BASE_URL}`)
       traefik.http.routers.socialsignal-https.tls: true
-      traefik.http.routers.socialsignal-https.tls.certresolver: production
+      traefik.http.routers.socialsignal-https.tls.certresolver: letsencrypt
 
   postgres:
     image: postgres:15-alpine
