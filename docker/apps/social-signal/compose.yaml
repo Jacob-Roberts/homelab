@@ -36,7 +36,7 @@ services:
     labels:
       traefik.enable: true
       traefik.external: true
-      traefik.docker.network: frontend
+      traefik.docker.network: social-signal_frontend
       traefik.http.services.socialsignal.loadBalancer.server.port: 8080
       traefik.http.routers.socialsignal-http.entrypoints: web
       traefik.http.routers.socialsignal-http.rule: Host(`${API_BASE_URL}`)
