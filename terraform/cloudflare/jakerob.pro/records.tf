@@ -840,5 +840,19 @@ locals {
       ttl     = 1
       proxied = false
     },
+    "pbj-workstation-3-vpn" = {
+      name    = "pbj-workstation-3.vpn.jakerob.pro"
+      type    = "A"
+      content = "100.107.94.28"
+      ttl     = 1
+      proxied = false
+    },
+    "pbj-workstation-3-vpn-v6" = {
+      name    = "pbj-workstation-3.vpn.jakerob.pro"
+      type    = "AAAA"
+      content = "fdbd:db6a:5351:2c4:43af:9567:1da3:1cb6"
+      ttl     = 1
+      proxied = false
+    },
   }
 }
