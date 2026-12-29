@@ -122,6 +122,17 @@
       "automerge": false
     },
     {
+      "description": "Keep the Talos cluster pins and the mise talosctl pin in one update",
+      "matchDepNames": ["talos-cluster", "talosctl"],
+      "groupName": "talos",
+      "automerge": false,
+      "pinDigests": false,
+      "separateMinorPatch": true,
+      "separateMultipleMinor": true,
+      "addLabels": ["cluster-upgrade"],
+      "prBodyNotes": ["**Merging this upgrades the prod cluster and causes downtime.** Follow `kubernetes/talos/prod/UPGRADES.md` first, including the etcd snapshot."]
+    },
+    {
       "description": "Merging these upgrades the prod cluster, so a human always merges. One PR per minor, because minors cannot be skipped. Keep this rule last.",
       "matchDepNames": ["talos-cluster", "kubernetes-cluster"],
       "automerge": false,
