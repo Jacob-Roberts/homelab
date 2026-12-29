@@ -1,0 +1,14 @@
+# Desired Talos and Kubernetes versions for the prod cluster. Merging a change
+# here IS the upgrade: talos-upgrade-checker rolls the nodes to match.
+# Read the runbook first: kubernetes/talos/prod/UPGRADES.md
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-versions
+  namespace: talos-upgrades
+data:
+  talos_version: v1.14.2
+  # Image Factory schematic (iscsi-tools). Must match talos/prod/talos-patch.yaml.
+  # Changing only the schematic does not trigger an upgrade.
+  talos_schematic: c9078f9419961640c712a8bf2bb9174933dfcf1da383fd8ea2b7dc21493f8bac
+  kubernetes_version: v1.37.1

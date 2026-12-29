@@ -58,7 +58,23 @@ spec:
   #     target:
   #       kind: ClusterIssuer
   #       name: letsencrypt
-
+---
+# Separate from infra-controllers so that nothing else waits on it: it cannot
+# apply until Talos API access is enabled (see talos/prod/UPGRADES.md).
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: talos-upgrades
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 2m
+  timeout: 5m
+  sourceRef:
+    kind: ExternalArtifact
+    name: infrastructure
+  path: ./talos-upgrades
+  prune: true
 ---
 apiVersion: "cilium.io/v2"
 kind: CiliumLoadBalancerIPPool

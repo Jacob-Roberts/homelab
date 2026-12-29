@@ -1,0 +1,6 @@
+# Anything that can create pods here can mount the Talos os:admin credential,
+# so treat access to this namespace as cluster-admin.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: talos-upgrades

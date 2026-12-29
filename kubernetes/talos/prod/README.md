@@ -13,6 +13,7 @@ Everything else is derived from that bundle and generated on demand:
 | `worker.yaml`            | derived (`gen`)               | No         |
 | `talosconfig`            | derived (`gen`)               | No         |
 | `talos-patch.yaml`       | hand-written config patch     | **Yes**    |
+| `controlplane-patch.yaml` | hand-written, control plane only | **Yes** |
 | `_out/`                  | generated output directory    | No         |
 
 `controlplane.yaml`, `worker.yaml` and `talosconfig` all embed cluster PKI, so
@@ -81,6 +82,11 @@ by hand.
    `apply` uses the generated `talosconfig`; `apply-insecure` is only for the
    very first apply to a node in maintenance mode.
 
+## Upgrades
+
+Talos and Kubernetes upgrades go through a pull request, not this script. See
+[UPGRADES.md](./UPGRADES.md).
+
 ## Configuration
 
 Non-secret settings live at the top of `talos.sh` and can be overridden with
@@ -94,13 +100,14 @@ environment variables:
 | `WORKER_NODES`      | `192.168.42.54`               | Space-separated worker IPs           |
 | `ENDPOINTS`         | (from `CONTROLPLANE_NODES`)   | Talos API endpoints for `talosctl` (port 50000, comma-separated) |
 | `PATCH`             | `talos-patch.yaml`            | Config patch passed to `gen config`  |
+| `CONTROLPLANE_PATCH`| `controlplane-patch.yaml`     | Extra patch for control plane nodes only |
+| `VERSIONS_FILE`     | `../../infrastructure/talos-upgrades/versions.yaml` | Source of the Kubernetes version |
 | `OUT_DIR`           | `_out`                        | Generated output directory           |
 | `INFISICAL_PATH`    | `/pbj/k8s-talos/prod`         | Infisical path of the bundle         |
 | `INFISICAL_KEY`     | `TALOS_SECRETS`               | Infisical key of the bundle          |
 
-For separate control plane / worker patches, call `talosctl gen config`
-directly with `--config-patch-control-plane @cp.yaml --config-patch-worker
-@worker.yaml`.
+For a worker-only patch, call `talosctl gen config` directly with
+`--config-patch-worker @worker.yaml`.
 
 ### Client endpoints gotcha
 

@@ -20,7 +20,8 @@
 #
 # Non-secret settings can be overridden with environment variables:
 #   TALOS_CLUSTER, TALOS_ENDPOINT, CONTROLPLANE_NODES, WORKER_NODES,
-#   ENDPOINTS, PATCH, OUT_DIR, INFISICAL_PATH, INFISICAL_KEY, KUBECONFIG_OUT
+#   ENDPOINTS, PATCH, CONTROLPLANE_PATCH, VERSIONS_FILE, OUT_DIR,
+#   INFISICAL_PATH, INFISICAL_KEY, KUBECONFIG_OUT
 #
 set -euo pipefail
 
@@ -36,6 +37,10 @@ WORKER_NODES="${WORKER_NODES:-192.168.42.54}"
 # determine endpoints". Defaults to the control plane node IPs.
 ENDPOINTS="${ENDPOINTS:-${CONTROLPLANE_NODES// /,}}"
 PATCH="${PATCH:-talos-patch.yaml}"
+CONTROLPLANE_PATCH="${CONTROLPLANE_PATCH:-controlplane-patch.yaml}"
+# Without an explicit version `gen config` uses the talosctl default, and a later
+# `apply` would undo a Kubernetes upgrade made through GitOps.
+VERSIONS_FILE="${VERSIONS_FILE:-../../infrastructure/talos-upgrades/versions.yaml}"
 OUT_DIR="${OUT_DIR:-_out}"
 INFISICAL_PATH="${INFISICAL_PATH:-/pbj/k8s-talos/prod}"
 INFISICAL_KEY="${INFISICAL_KEY:-TALOS_SECRETS}"
@@ -61,6 +66,12 @@ require_talosconfig() {
 gen() {
   require_secrets
   [ -f "$PATCH" ] || die "config patch not found: $PATCH"
+  [ -f "$CONTROLPLANE_PATCH" ] || die "config patch not found: $CONTROLPLANE_PATCH"
+
+  local kubernetes_version
+  kubernetes_version="$(sed -n 's/^ *kubernetes_version: *v//p' "$VERSIONS_FILE")"
+  [ -n "$kubernetes_version" ] || die "no kubernetes_version in ${VERSIONS_FILE}"
+
   mkdir -p "$OUT_DIR"
 
   local tmpdir secrets_file
@@ -73,6 +84,8 @@ gen() {
   talosctl gen config "$TALOS_CLUSTER" "$TALOS_ENDPOINT" \
     --with-secrets "$secrets_file" \
     --config-patch "@${PATCH}" \
+    --config-patch-control-plane "@${CONTROLPLANE_PATCH}" \
+    --kubernetes-version "$kubernetes_version" \
     --output "$OUT_DIR" \
     --force
 
