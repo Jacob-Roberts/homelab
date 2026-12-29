@@ -1,6 +1,6 @@
 [tools]
 opentofu = "latest"
-talosctl = "1.14.7"
+talosctl = "1.14.9"
 infisical = "latest"
 trivy = "latest"
 flux2 = "latest"
