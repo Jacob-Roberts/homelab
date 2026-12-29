@@ -11,9 +11,7 @@ spec:
   startingDeadlineSeconds: 300
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 3
-  # Master switch. Ships off; enable it once the one-time setup in
-  # kubernetes/talos/prod/UPGRADES.md is done.
-  suspend: true
+  suspend: false
   jobTemplate:
     spec:
       backoffLimit: 0
