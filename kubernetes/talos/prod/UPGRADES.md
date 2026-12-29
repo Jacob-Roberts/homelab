@@ -18,41 +18,6 @@ different node from the one it reboots. A failed Job stops the rollout.
 Kubernetes API is down while the control plane reboots, and workloads are down
 while the worker drains and reboots. Merge when that is acceptable.
 
-## One-time setup
-
-The checker ships suspended. Do these in order:
-
-1. Enable Talos API access on the control plane, before merging the PR that adds
-   this controller (otherwise the `talos-upgrades` Flux Kustomization fails and
-   retries until it is enabled; nothing else depends on it). Use `patch mc`, not
-   `talos.sh gen` and `apply`: with talosctl 1.14, `gen` combined with
-   `talos-patch.yaml` currently produces a config that fails `talosctl validate`.
-
-   ```sh
-   talosctl -n 192.168.42.129 patch mc --patch @controlplane-patch.yaml --dry-run
-   talosctl -n 192.168.42.129 patch mc --patch @controlplane-patch.yaml
-   ```
-
-2. After the merge, check that Flux applied it and Talos issued the credential:
-
-   ```sh
-   flux get kustomization talos-upgrades
-   kubectl -n talos-upgrades get secret talos-api-credentials
-   ```
-
-3. Run the checker by hand. It must report `up to date`; if the nodes do not
-   match `versions.yaml`, it starts a real upgrade.
-
-   ```sh
-   kubectl get nodes -o wide   # confirm the versions first
-   kubectl -n talos-upgrades create job --from=cronjob/talos-upgrade-checker check-manual
-   kubectl -n talos-upgrades logs -f job/check-manual
-   kubectl -n talos-upgrades delete job check-manual
-   ```
-
-4. Open a PR setting `suspend: false` in
-   `infrastructure/talos-upgrades/checker.yaml`.
-
 ## Doing an upgrade
 
 1. Read the release notes. Move one minor at a time, going to the latest patch of
