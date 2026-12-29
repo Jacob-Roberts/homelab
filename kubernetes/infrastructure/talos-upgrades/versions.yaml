@@ -7,7 +7,7 @@ metadata:
   name: cluster-versions
   namespace: talos-upgrades
 data:
-  talos_version: v1.14.2
+  talos_version: v1.14.9
   # Image Factory schematic (iscsi-tools). Must match talos/prod/talos-patch.yaml.
   # Changing only the schematic does not trigger an upgrade.
   talos_schematic: c9078f9419961640c712a8bf2bb9174933dfcf1da383fd8ea2b7dc21493f8bac

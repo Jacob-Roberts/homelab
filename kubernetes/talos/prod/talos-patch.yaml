@@ -6,7 +6,7 @@ machine:
     # `/lib/modules`), so block (iSCSI) StorageClasses need this on every node.
     # Schematic: https://factory.talos.dev/schematics/c9078f9419961640c712a8bf2bb9174933dfcf1da383fd8ea2b7dc21493f8bac
     # Bump this tag when upgrading Talos, so the extension stays baked in.
-    image: factory.talos.dev/installer/c9078f9419961640c712a8bf2bb9174933dfcf1da383fd8ea2b7dc21493f8bac:v1.14.2
+    image: factory.talos.dev/installer/c9078f9419961640c712a8bf2bb9174933dfcf1da383fd8ea2b7dc21493f8bac:v1.14.9
 cluster:
   network:
     cni:
