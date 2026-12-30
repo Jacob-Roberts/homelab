@@ -10,3 +10,4 @@ resources:
   - gateway.yaml
   - volume-snapshot-class.yaml
   - node-debug-readonly-clusterrole.yaml
+  - node-debug-access.yaml
